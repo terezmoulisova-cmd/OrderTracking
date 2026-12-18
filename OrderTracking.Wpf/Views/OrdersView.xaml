@@ -1,0 +1,117 @@
+﻿<UserControl x:Class="OrderTracking.Wpf.Views.OrdersView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="12"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Formulář nové objednávky -->
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="Nová objednávka" FontSize="16" FontWeight="Bold" Margin="0,0,0,8"/>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="150"/>
+                    <ColumnDefinition Width="150"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                    <TextBlock Text="Odběratel"/>
+                    <ComboBox ItemsSource="{Binding Customers}" DisplayMemberPath="Name"
+                              SelectedValuePath="Id" SelectedValue="{Binding SelectedCustomerId}"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Margin="0,0,8,0">
+                    <TextBlock Text="Dodavatel"/>
+                    <ComboBox ItemsSource="{Binding Suppliers}" DisplayMemberPath="Name"
+                              SelectedValuePath="Id" SelectedValue="{Binding SelectedSupplierId}"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Margin="0,0,8,0">
+                    <TextBlock Text="Datum odeslání"/>
+                    <DatePicker SelectedDate="{Binding SentDate}"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="3">
+                    <TextBlock Text="Požadované datum dodání"/>
+                    <DatePicker SelectedDate="{Binding RequestedDate}"/>
+                </StackPanel>
+            </Grid>
+
+            <TextBlock Text="Položky objednávky" FontWeight="Bold" Margin="0,10,0,4"/>
+
+            <ScrollViewer MaxHeight="130" VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding Items}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,0,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="30"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="90"/>
+                                    <ColumnDefinition Width="40"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Grid.Column="0" Text="{Binding Number, StringFormat={}{0}.}"
+                                           VerticalAlignment="Center"/>
+
+                                <ComboBox Grid.Column="1"
+                                          ItemsSource="{Binding DataContext.Products, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                          DisplayMemberPath="Name" SelectedValuePath="Id"
+                                          SelectedValue="{Binding ProductId}"/>
+
+                                <TextBox Grid.Column="2" Margin="8,0,0,0"
+                                         Text="{Binding QuantityText, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                <TextBlock Grid.Column="3" Margin="6,0,0,0" Text="{Binding UnitText}"
+                                           VerticalAlignment="Center"/>
+
+                                <Button Grid.Column="4" Content="Odebrat" Margin="8,0,0,0" Padding="8,0"
+                                        Command="{Binding DataContext.RemoveItemCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                <Button Content="Přidat položku" Command="{Binding AddItemCommand}" Padding="10,2" Margin="0,0,6,0"/>
+                <Button Content="Uložit objednávku" Command="{Binding SaveCommand}" Padding="10,2" Margin="0,0,6,0"/>
+                <Button Content="Zrušit" Command="{Binding CancelCommand}" Padding="10,2"/>
+            </StackPanel>
+
+            <TextBlock Text="{Binding Error}" Foreground="Firebrick" TextWrapping="Wrap" Margin="0,6,0,0"/>
+        </StackPanel>
+
+        <!-- Tabulka existujících objednávek -->
+        <DataGrid Grid.Row="2" ItemsSource="{Binding Orders}"
+                  AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Č. obj." Binding="{Binding Id}" Width="60"/>
+                <DataGridTextColumn Header="Odběratel" Binding="{Binding CustomerName}" Width="*"/>
+                <DataGridTextColumn Header="Dodavatel" Binding="{Binding SupplierName}" Width="*"/>
+                <DataGridTextColumn Header="Odesláno"
+                                    Binding="{Binding SentDate, StringFormat='{}{0:d. M. yyyy}'}" Width="90"/>
+                <DataGridTextColumn Header="Požad. dodání"
+                                    Binding="{Binding RequestedDeliveryDate, StringFormat='{}{0:d. M. yyyy}'}" Width="100"/>
+                <DataGridTextColumn Header="Položky" Binding="{Binding ItemsText}" Width="2*"/>
+                <DataGridTemplateColumn Width="80">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Button Content="Smazat" Margin="4"
+                                    Command="{Binding DataContext.DeleteOrderCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                    CommandParameter="{Binding}"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</UserControl>
